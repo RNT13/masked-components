@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useMemo, useState, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useId, useMemo, useState, type KeyboardEvent } from 'react'
 import { useControllable } from '@/hooks/masked-hooks/useControllable'
 import { useHotkey } from '@/hooks/masked-primitives/useHotkey'
 import { useMaskedConfig } from '@/components/ui/MaskedConfigProvider'
@@ -102,13 +102,10 @@ export function MaskedCommandPalette(props: MaskedCommandPaletteProps) {
   const groups = useMemo(() => groupCommands(filterCommands(items, query)), [items, query])
   const flat = useMemo(() => groups.flatMap((g) => g.items), [groups])
   const groupOffsets = useMemo(
-    () =>
-      groups.map((_, index) =>
-        groups.slice(0, index).reduce((offset, group) => offset + group.items.length, 0)
-      ),
+    () => groups.map((_, index) => groups.slice(0, index).reduce((offset, group) => offset + group.items.length, 0)),
     [groups]
   )
-  const optionId = (index: number) => `${listId}-option-${index}`
+  const optionId = useCallback((index: number) => `${listId}-option-${index}`, [listId])
 
   /* atalho global Ctrl/⌘ + tecla */
   useHotkey(hotkey === false ? null : `mod+${hotkey}`, () => setOpen(!open))
@@ -117,7 +114,7 @@ export function MaskedCommandPalette(props: MaskedCommandPaletteProps) {
   useEffect(() => {
     if (!open) return
     document.getElementById(optionId(active))?.scrollIntoView?.({ block: 'nearest' })
-  }, [active, open])
+  }, [active, open, optionId])
 
   function choose(item: CommandItem) {
     if (item.disabled) return
@@ -190,9 +187,9 @@ export function MaskedCommandPalette(props: MaskedCommandPaletteProps) {
                 return (
                   <Option
                     key={item.id}
+                    data-mc-item
                     id={optionId(index)}
                     role="option"
-                    data-mc-item
                     aria-selected={index === active}
                     aria-disabled={item.disabled || undefined}
                     $variant={variant}

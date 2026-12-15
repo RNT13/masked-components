@@ -162,7 +162,7 @@ var registry = [
   {
     id: "masked-sidebar",
     label: "Masked Sidebar",
-    description: "Navega\xE7\xE3o lateral com colapso e modo mobile em Drawer: fixed, inline, floating, minimal \u2014 tokens --mc-sidebar-*",
+    description: "Navega\xE7\xE3o lateral com colapso e modo mobile em Drawer: fixed, inline, floating, minimal, solid, glass, rail \u2014 tokens --mc-sidebar-*",
     templates: [{ dir: "masked-page/MaskedSidebar", to: "components", subdir: "MaskedSidebar" }],
     requires: ["masked-themes", "masked-config", "masked-drawer"],
     dependencies: [STYLED],
@@ -704,7 +704,7 @@ var registry = [
   {
     id: "masked-hooks",
     label: "Masked Hooks",
-    description: "useDebounce, useLocalStorage, useMediaQuery, useScrollToTop, useControllable, useClipboard, useToggle, useDisclosure, usePrevious, usePagination, useInView",
+    description: "useDebounce, useLocalStorage, useMediaQuery, useScrollToTop, useControllable, useClipboard, useToggle, useDisclosure, usePrevious, usePagination, useInView, useIntersectionObserver, useInterval, usePrefersColorScheme, usePrefersReducedMotion, useResizeObserver, useTimeout",
     templates: [{ dir: "masked-hooks", to: "hooks", subdir: "masked-hooks" }]
     // useInView sai com masked-hooks; useSmartSearch sai com masked-input
   },

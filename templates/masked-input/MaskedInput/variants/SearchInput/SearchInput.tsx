@@ -25,7 +25,7 @@ import {
   SortChipRow
 } from './SearchInput.style'
 
-export function SearchInput<T = any>(props: SearchInputProps<T>) {
+export function SearchInput<T = unknown>(props: SearchInputProps<T>) {
   const theme = useMaskedTheme()
   const uid = useId()
 
@@ -164,7 +164,7 @@ export function SearchInput<T = any>(props: SearchInputProps<T>) {
                     >
                       {dateFilterLabels?.[key] ??
                         { all: 'Todos', today: 'Hoje', upcoming: 'Próximos', past: 'Passados' }[
-                          key
+                        key
                         ]}
                     </DateChip>
                   ))}
@@ -197,9 +197,9 @@ export function SearchInput<T = any>(props: SearchInputProps<T>) {
             {props.resultCountFormatter
               ? props.resultCountFormatter({ resultCount, total, activeFilterCount })
               : `${resultCount} de ${total} resultado${total !== 1 ? 's' : ''}` +
-                (activeFilterCount > 0
-                  ? ` · ${activeFilterCount} filtro${activeFilterCount > 1 ? 's' : ''} ativo${activeFilterCount > 1 ? 's' : ''}`
-                  : '')}
+              (activeFilterCount > 0
+                ? ` · ${activeFilterCount} filtro${activeFilterCount > 1 ? 's' : ''} ativo${activeFilterCount > 1 ? 's' : ''}`
+                : '')}
           </ResultsCount>
         )}
 

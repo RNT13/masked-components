@@ -12,7 +12,7 @@ import { TextareaInput } from './variants/TextareaInput/TextareaInput'
 import { TextInput } from './variants/TextInput/TextInput'
 import { TimeInput } from './variants/TimeInput/TimeInput'
 
-export function MaskedInput<T = any>(
+export function MaskedInput<T = unknown>(
   props: SearchInputProps<T> & { variant: 'search' }
 ): ReactElement
 export function MaskedInput(props: InputProps): ReactElement
@@ -37,7 +37,7 @@ export function MaskedInput(props: InputProps) {
       return <FileInput {...props} />
 
     case 'search':
-      return <SearchInput {...(props as SearchInputProps<any> & { variant: 'search' })} />
+      return <SearchInput {...(props as SearchInputProps<unknown> & { variant: 'search' })} />
 
     case 'currency':
       return <CurrencyInput {...props} />

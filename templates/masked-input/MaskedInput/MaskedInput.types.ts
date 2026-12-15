@@ -3,7 +3,9 @@ import type { InputColorTheme, InputTokenOverrides } from './inputTokens'
 
 export type BaseProps = {
   name?: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- polymorphic value across input variants
   value?: any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- consumers provide typed handlers; unknown would break contravariance
   onChange?: (value: any) => void
   radius?: number
 
@@ -31,9 +33,9 @@ export type BaseProps = {
 
 /* ---- imagem injetável (H.5) ---- */
 /**
- * Contrato mínimo para um componente de imagem injetável  
- * (ex.: next/image). Mantido aqui — e não no provider — para  
- * que o FileInput não dependa de import do masked-config.  
+ * Contrato mínimo para um componente de imagem injetável
+ * (ex.: next/image). Mantido aqui — e não no provider — para
+ * que o FileInput não dependa de import do masked-config.
  */
 export type ImageComponentProps = {
   src: string
@@ -60,7 +62,7 @@ export type SortOption = {
   type?: SortValueType
 }
 
-export type SmartSearchState<T = any> = {
+export type SmartSearchState<T = unknown> = {
   search: string
   setSearch: (value: string) => void
   activeFilters: Record<string, string[]>
@@ -77,7 +79,7 @@ export type SmartSearchState<T = any> = {
   resultCount: number
 }
 
-export type SearchInputProps<T = any> = BaseProps & {
+export type SearchInputProps<T = unknown> = BaseProps & {
   placeholder?: string
   onSearch?: (value: string) => void
 
@@ -164,8 +166,8 @@ export type InputVariantMap = {
 
     /* ---- imagem injetável (H.5) ---- */
     /**
-     * Componente de imagem para o preview (ex.: next/image).  
-     * Prioridade: esta prop > imageComponent do MaskedConfigProvider > <img> nativo.  
+     * Componente de imagem para o preview (ex.: next/image).
+     * Prioridade: esta prop > imageComponent do MaskedConfigProvider > <img> nativo.
      */
     imageComponent?: ComponentType<ImageComponentProps>
     imageIcon?: ReactNode
@@ -188,7 +190,7 @@ export type InputVariantMap = {
     uploadFailedMessage?: (failedCount: number, totalCount: number) => string
   }
 
-  search: SearchInputProps<any>
+  search: SearchInputProps<unknown>
 
   currency: BaseProps & {
     symbol?: string
