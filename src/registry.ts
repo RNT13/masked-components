@@ -396,6 +396,26 @@ export const registry: ComponentEntry[] = [
     notes: [CONFIG_PROVIDER_NOTE]
   },
   {
+    id: 'masked-link',
+    label: 'Masked Link',
+    description:
+      'Link textual standalone: inline, standalone, muted — externo seguro, disabled acessível, tokens --mc-link-*',
+    templates: [{ dir: 'masked-link/MaskedLink', to: 'components', subdir: 'MaskedLink' }],
+    requires: ['masked-themes', 'masked-config'],
+    dependencies: [STYLED],
+    notes: [CONFIG_PROVIDER_NOTE]
+  },
+  {
+    id: 'masked-image',
+    label: 'Masked Image',
+    description:
+      'Imagem standalone com fallback e injeção de imageComponent (next/image) — lazy por padrão, tokens --mc-image-*',
+    templates: [{ dir: 'masked-image/MaskedImage', to: 'components', subdir: 'MaskedImage' }],
+    requires: ['masked-themes', 'masked-config'],
+    dependencies: [STYLED],
+    notes: [CONFIG_PROVIDER_NOTE]
+  },
+  {
     id: 'masked-tooltip',
     label: 'Masked Tooltip',
     description: 'Tooltip por hover e teclado (WCAG 1.4.13): dark, light — tokens --mc-tooltip-*',
