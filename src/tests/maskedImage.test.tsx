@@ -6,7 +6,15 @@ import React from 'react'
 import { MaskedImage } from '../../templates/masked-image/MaskedImage/MaskedImage'
 import { MaskedConfigProvider } from '../../templates/masked-config/MaskedConfigProvider'
 
-afterEach(cleanup)
+const origComplete = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'complete')
+const origNaturalWidth = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'naturalWidth')
+
+afterEach(() => {
+  cleanup()
+  if (origComplete) Object.defineProperty(HTMLImageElement.prototype, 'complete', origComplete)
+  if (origNaturalWidth)
+    Object.defineProperty(HTMLImageElement.prototype, 'naturalWidth', origNaturalWidth)
+})
 
 // Simula next/image: recebe props estendidas e renderiza <img>
 const FakeNextImage = (props: Record<string, unknown>) => (
@@ -112,5 +120,35 @@ describe('MaskedImage', () => {
     )
     fireEvent.error(document.querySelector('[data-next-image="true"]')!)
     expect(document.querySelector('[data-fb]')).not.toBeNull()
+  })
+
+  it('imagem já quebrada na montagem: ref detecta e ativa fallback', () => {
+    Object.defineProperty(HTMLImageElement.prototype, 'complete', {
+      get: () => true,
+      configurable: true
+    })
+    Object.defineProperty(HTMLImageElement.prototype, 'naturalWidth', {
+      get: () => 0,
+      configurable: true
+    })
+    render(
+      <MaskedImage src="/broken.png" alt="x" width={10} height={10} fallback={<span>FB</span>} />
+    )
+    expect(screen.getByText('FB')).toBeTruthy()
+  })
+
+  it('fallback string já quebrado na montagem: renderiza null', () => {
+    Object.defineProperty(HTMLImageElement.prototype, 'complete', {
+      get: () => true,
+      configurable: true
+    })
+    Object.defineProperty(HTMLImageElement.prototype, 'naturalWidth', {
+      get: () => 0,
+      configurable: true
+    })
+    const { container } = render(
+      <MaskedImage src="/broken.png" alt="x" width={10} height={10} fallback="/also-broken.png" />
+    )
+    expect(container.querySelector('img')).toBeNull()
   })
 })

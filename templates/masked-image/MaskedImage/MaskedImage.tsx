@@ -18,6 +18,10 @@ import type { MaskedImageProps } from './MaskedImage.types'
  * Fallback: `fallback` como string troca o src uma única vez (sem loop);  
  * como ReactNode, renderiza o conteúdo; sem fallback, renderiza null.  
  *
+ * Detecção pré-hidratação: o ref callback verifica `complete` +  
+ * `naturalWidth === 0` na montagem — o evento onError não dispara  
+ * retroativamente para <img> que já falhou no HTML do SSR.  
+ *
  * Acessibilidade: `alt` é obrigatório na tipagem. Para imagem decorativa,  
  * passe alt="" explicitamente — decisão do consumidor, não do componente.  
  *
@@ -66,12 +70,29 @@ export function MaskedImage(props: MaskedImageProps) {
     onError?.()
   }
 
+  // Detecta imagem que já falhou antes da hidratação — o evento
+  // onError não dispara retroativamente para <img> quebrado no SSR.
+  const checkBroken = (node: HTMLImageElement | null) => {
+    if (node && node.complete && node.naturalWidth === 0) {
+      setFailed(true)
+    }
+  }
+
+  // Mesma verificação para a imagem de fallback (string): se o fallback
+  // também já veio quebrado, marca fallbackFailed para renderizar null.
+  const checkFallbackBroken = (node: HTMLImageElement | null) => {
+    if (node && node.complete && node.naturalWidth === 0) {
+      setFallbackFailed(true)
+    }
+  }
+
   // Falhou: fallback string (uma tentativa), fallback node, ou nada
   if (failed) {
     if (typeof fallback === 'string') {
       if (fallbackFailed) return null
       return (
         <MaskedImg
+          ref={checkFallbackBroken}
           src={fallback}
           alt={alt}
           width={width}
@@ -92,6 +113,7 @@ export function MaskedImage(props: MaskedImageProps) {
   if (ImageTag) {
     return (
       <ImageTag
+        ref={checkBroken}
         src={src}
         alt={alt}
         width={fill ? undefined : width}
@@ -119,6 +141,7 @@ export function MaskedImage(props: MaskedImageProps) {
 
   return (
     <MaskedImg
+      ref={checkBroken}
       src={src}
       alt={alt}
       width={width}
