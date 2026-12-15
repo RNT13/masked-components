@@ -209,7 +209,7 @@ export const registry: ComponentEntry[] = [
     id: 'masked-sidebar',
     label: 'Masked Sidebar',
     description:
-      'Navegação lateral com colapso e modo mobile em Drawer: fixed, inline, floating, minimal — tokens --mc-sidebar-*',
+      'Navegação lateral com colapso e modo mobile em Drawer: fixed, inline, floating, minimal, solid, glass, rail — tokens --mc-sidebar-*',
     templates: [{ dir: 'masked-page/MaskedSidebar', to: 'components', subdir: 'MaskedSidebar' }],
     requires: ['masked-themes', 'masked-config', 'masked-drawer'],
     dependencies: [STYLED],
@@ -783,7 +783,7 @@ export const registry: ComponentEntry[] = [
     id: 'masked-hooks',
     label: 'Masked Hooks',
     description:
-      'useDebounce, useLocalStorage, useMediaQuery, useScrollToTop, useControllable, useClipboard, useToggle, useDisclosure, usePrevious, usePagination, useInView',
+      'useDebounce, useLocalStorage, useMediaQuery, useScrollToTop, useControllable, useClipboard, useToggle, useDisclosure, usePrevious, usePagination, useInView, useIntersectionObserver, useInterval, usePrefersColorScheme, usePrefersReducedMotion, useResizeObserver, useTimeout',
     templates: [{ dir: 'masked-hooks', to: 'hooks', subdir: 'masked-hooks' }]
     // useInView sai com masked-hooks; useSmartSearch sai com masked-input
   },

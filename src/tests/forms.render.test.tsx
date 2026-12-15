@@ -502,11 +502,12 @@ describe('diálogos com nome acessível (Popup, Drawer, Header, Sidebar)', () =>
   })
 
   it('Drawer do menu do Header e da Sidebar agora tem nome', () => {
+    // fechado, o drawer não monta nada — o painel só existe após a primeira abertura
     const header = html(<MaskedHeader links={[{ label: 'A', href: '/' }]} />)
-    expect(header).toMatch(/role="dialog"[^>]*aria-label="Principal"/)
-    const sidebar = html(<MaskedSidebar items={[{ id: 'a', label: 'A' }]} mobileOpen={false} />)
+    expect(header).not.toContain('role="dialog"')
+    const sidebar = html(<MaskedSidebar items={[{ id: 'a', label: 'A' }]} mobileOpen />)
     expect(sidebar).toMatch(/role="dialog"[^>]*aria-label="Navegação lateral"/)
-    expect(en(<MaskedSidebar items={[{ id: 'a', label: 'A' }]} mobileOpen={false} />)).toMatch(
+    expect(en(<MaskedSidebar items={[{ id: 'a', label: 'A' }]} mobileOpen />)).toMatch(
       /role="dialog"[^>]*aria-label="Sidebar"/
     )
   })

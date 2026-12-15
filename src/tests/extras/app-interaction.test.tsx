@@ -372,7 +372,7 @@ describe('Dashboard — menu mobile da sidebar', () => {
   it('o botão abre e fecha a sidebar no Drawer; escolher item e Escape também fecham', async () => {
     render(<MaskedDashboard navItems={navItems} title="Painel" />)
     expect(toggle().getAttribute('aria-label')).toBe('Abrir menu de navegação')
-    expect(dialog().getAttribute('aria-hidden')).toBe('true')
+        expect(dialog()).toBeNull()
     fireEvent.click(toggle())
     await waitFor(() => expect(dialog().getAttribute('aria-hidden')).toBe('false'))
     expect(toggle().getAttribute('aria-expanded')).toBe('true')

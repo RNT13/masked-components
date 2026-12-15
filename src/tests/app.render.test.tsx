@@ -458,11 +458,11 @@ describe('MaskedDashboard', () => {
     expect(html(<MaskedDashboard navItems={navItems}>x</MaskedDashboard>)).not.toMatch(/<h1/)
   })
 
-  it('botão do menu mobile: fechado, rótulo por locale, e o Drawer da sidebar fica inert', () => {
+  it('botão do menu mobile: fechado, rótulo por locale, e o Drawer só monta ao abrir', () => {
     const pt = html(<MaskedDashboard navItems={navItems} />)
     expect(pt).toContain('aria-label="Abrir menu de navegação"')
     expect(pt).toContain('aria-expanded="false"')
-    expect(pt).toContain('<div role="dialog" aria-modal="true" aria-hidden="true" inert=""')
+    expect(pt).not.toContain('role="dialog"')
     expect(en(<MaskedDashboard navItems={navItems} />)).toContain(
       'aria-label="Open navigation menu"'
     )

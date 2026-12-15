@@ -14,11 +14,13 @@ const html = (node: React.ReactElement) =>
   renderToStaticMarkup(<ThemeProvider theme={maskedTheme}>{node}</ThemeProvider>)
 
 /**
- * O MaskedDrawer mantém o painel no DOM mesmo fechado, mas com aria-hidden e
- * inert (some da árvore de acessibilidade e do foco). `visiblePart` devolve
- * só o que vem ANTES do painel, ou seja, o que o usuário realmente percebe.
+ * O MaskedDrawer não renderiza nada até ser aberto pela primeira vez —
+ * evita um dialog inerte duplicado no DOM e hydration mismatch (o Portal
+ * renderiza inline no servidor e em document.body no cliente). Depois de
+ * aberto, o painel permanece montado com aria-hidden/inert ao fechar.
+ * `visiblePart` devolve só o que vem ANTES do painel, ou seja, o que o
+ * usuário realmente percebe.
  */
-const DRAWER_CLOSED = '<div role="dialog" aria-modal="true" aria-hidden="true" inert=""'
 const visiblePart = (out: string) => out.split('<div role="dialog"')[0]
 
 /** Link falso para provar que o linkComponent do MaskedConfigProvider é usado. */
@@ -127,13 +129,12 @@ describe('MaskedHeader', () => {
     expect(bar).toMatch(/<a[^>]*aria-current="page"[^>]*>Início<\/a>/)
   })
 
-  it('botão do menu: fechado por padrão, rótulo por locale; painel do menu inert e aria-hidden', () => {
+  it('botão do menu: fechado por padrão, rótulo por locale; painel só monta ao abrir', () => {
     const pt = html(<MaskedHeader links={links} />)
     expect(pt).toContain('aria-label="Abrir menu"')
     expect(pt).toContain('aria-expanded="false"')
     expect(pt).toContain('aria-haspopup="dialog"')
-    expect(pt).toContain(DRAWER_CLOSED)
-    expect(pt).not.toContain('aria-hidden="false"')
+    expect(pt).not.toContain('role="dialog"')
     const en = html(
       <MaskedConfigProvider config={{ locale: 'en' }}>
         <MaskedHeader links={links} />
@@ -148,10 +149,9 @@ describe('MaskedHeader', () => {
     expect(out).not.toContain('aria-haspopup')
   })
 
-  it('actions: uma cópia na barra e outra dentro do menu mobile (esta inert enquanto fechado)', () => {
+  it('actions: uma cópia na barra; a do menu mobile só monta ao abrir o drawer', () => {
     const out = html(<MaskedHeader links={links} actions={<button type="button">Entrar</button>} />)
-    expect(visiblePart(out).match(/Entrar/g)).toHaveLength(1)
-    expect(out.match(/Entrar/g)).toHaveLength(2)
+    expect(out.match(/Entrar/g)).toHaveLength(1)
   })
 
   it('usa o linkComponent; tokens inline; props da API não vazam', () => {
@@ -223,11 +223,14 @@ describe('MaskedSidebar', () => {
     expect(html(<MaskedSidebar items={items} collapsible={false} />)).not.toContain('aria-expanded')
   })
 
-  it('mobileOpen definido: aside + painel do Drawer (inert enquanto fechado); sem ele, só o aside', () => {
-    const withDrawer = html(<MaskedSidebar items={items} mobileOpen={false} width="300px" />)
-    expect(withDrawer).toContain(DRAWER_CLOSED)
-    expect(visiblePart(withDrawer).match(/Início/g)).toHaveLength(1)
-    expect(withDrawer).toContain('--mc-sidebar-width:300px')
+  it('mobileOpen: fechado não monta o painel; aberto renderiza o dialog com os itens', () => {
+    const closed = html(<MaskedSidebar items={items} mobileOpen={false} width="300px" />)
+    expect(closed).not.toContain('role="dialog"')
+    expect(closed.match(/Início/g)).toHaveLength(1)
+    expect(closed).toContain('--mc-sidebar-width:300px')
+    const open = html(<MaskedSidebar items={items} mobileOpen width="300px" />)
+    expect(open).toContain('role="dialog"')
+    expect(open.match(/Início/g)).toHaveLength(2)
     const without = html(<MaskedSidebar items={items} />)
     expect(without).not.toContain('role="dialog"')
     expect(without.match(/Início/g)).toHaveLength(1)

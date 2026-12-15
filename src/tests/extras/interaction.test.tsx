@@ -16,7 +16,7 @@ describe('Header — interação', () => {
     const toggle = document.querySelector('button[aria-haspopup="dialog"]') as HTMLElement
     expect(toggle.getAttribute('aria-label')).toBe('Abrir menu')
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
-    expect(dialog().getAttribute('aria-hidden')).toBe('true')
+        expect(dialog()).toBeNull()
 
     fireEvent.click(toggle)
     await waitFor(() => expect(dialog().getAttribute('aria-hidden')).toBe('false'))
@@ -112,7 +112,7 @@ describe('Sidebar — interação', () => {
   it('mobileOpen: abre o drawer; escolher item chama onMobileClose; Escape também', async () => {
     const onMobileClose = vi.fn()
     const { rerender } = render(<MaskedSidebar items={items} mobileOpen={false} onMobileClose={onMobileClose} />)
-    expect(dialog().getAttribute('aria-hidden')).toBe('true')
+        expect(dialog()).toBeNull()
     rerender(<MaskedSidebar items={items} mobileOpen onMobileClose={onMobileClose} />)
     await waitFor(() => expect(dialog().getAttribute('aria-hidden')).toBe('false'))
     fireEvent.click(within(dialog()).getByText('Clientes'))
