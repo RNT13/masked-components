@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useInView } from '@/hooks/masked-hooks/useInView'
 import { useInterval } from '@/hooks/masked-hooks/useInterval'
 import { usePrefersReducedMotion } from '@/hooks/masked-hooks/usePrefersReducedMotion'
@@ -14,6 +14,8 @@ interface Machine {
   length: number
   phase: Phase
 }
+
+const INITIAL: Machine = { index: 0, length: 0, phase: 'typing' }
 
 export function MaskedTypewriter({
   text,
@@ -31,10 +33,18 @@ export function MaskedTypewriter({
   const { ref, isVisible } = useInView<HTMLSpanElement>(0.1, true)
   const started = startOnMount || isVisible
 
-  // Máquina de fases em ref: única fonte de verdade, imune a batching de
-  // setState (vários ticks dentro do mesmo act/frame leriam state stale).
-  const machine = useRef<Machine>({ index: 0, length: 0, phase: 'typing' })
-  const [, setTick] = useState(0)
+  // Máquina de fases em state com updates funcionais: imune a batching
+  // (vários ticks no mesmo frame sempre recebem o estado mais recente).
+  const [machine, setMachine] = useState<Machine>(INITIAL)
+
+  // reinicia quando o texto muda — padrão "adjust state during render":
+  // depende do conteúdo, não da identidade do array (recriado a cada render)
+  const textsKey = texts.join('')
+  const [prevKey, setPrevKey] = useState(textsKey)
+  if (prevKey !== textsKey) {
+    setPrevKey(textsKey)
+    setMachine(INITIAL)
+  }
 
   const eraseSpeed = deleteSpeed ?? Math.max(20, Math.round(speed / 2))
   const single = texts.length <= 1
@@ -42,48 +52,41 @@ export function MaskedTypewriter({
   const delay =
     !started || reduced
       ? null
-      : machine.current.phase === 'typing'
+      : machine.phase === 'typing'
         ? speed
-        : machine.current.phase === 'pausing'
+        : machine.phase === 'pausing'
           ? pause
           : eraseSpeed
 
   useInterval(() => {
-    const s = machine.current
-    const current = texts[s.index] ?? ''
+    setMachine((s) => {
+      const current = texts[s.index] ?? ''
 
-    if (s.phase === 'typing') {
-      if (s.length < current.length) {
-        s.length += 1
-      } else if (single && !loop) {
-        return // texto único sem loop: para com o texto completo
-      } else {
-        s.phase = 'pausing'
+      if (s.phase === 'typing') {
+        if (s.length < current.length) {
+          return { ...s, length: s.length + 1 }
+        }
+        if (single && !loop) {
+          return s // texto único sem loop: para com o texto completo
+        }
+        return { ...s, phase: 'pausing' }
       }
-    } else if (s.phase === 'pausing') {
-      s.phase = single && loop ? 'typing' : 'deleting'
-      if (single && loop) s.length = 0 // reinicia o mesmo texto
-    } else {
+
+      if (s.phase === 'pausing') {
+        return single && loop
+          ? { ...s, phase: 'typing', length: 0 } // reinicia o mesmo texto
+          : { ...s, phase: 'deleting' }
+      }
+
       // deleting
       if (s.length > 0) {
-        s.length -= 1
-      } else {
-        s.index = (s.index + 1) % texts.length
-        s.phase = 'typing'
+        return { ...s, length: s.length - 1 }
       }
-    }
-    setTick((t) => t + 1)
+      return { index: (s.index + 1) % texts.length, length: 0, phase: 'typing' }
+    })
   }, delay)
 
-  // reinicia quando o texto muda — depende do conteúdo, não da identidade
-  // do array (texts é recriado a cada render; [texts] causaria loop infinito)
-  const textsKey = texts.join('')
-  useEffect(() => {
-    machine.current = { index: 0, length: 0, phase: 'typing' }
-    setTick((t) => t + 1)
-  }, [textsKey])
-
-  const { index, length } = machine.current
+  const { index, length } = machine
   const current = texts[index] ?? ''
   const shown = reduced || !started ? current : current.slice(0, length)
 

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 /**
  * useControllable — padrão controlado/não-controlado (mesmo modelo do React).  
@@ -25,7 +25,9 @@ export function useControllable<T>({
 
   /* onChange estável: sempre chama a versão mais recente sem re-criar setValue */
   const onChangeRef = useRef(onChange)
-  onChangeRef.current = onChange
+  useEffect(() => {
+    onChangeRef.current = onChange
+  })
 
   const current = isControlled ? (value as T) : internal
 

@@ -43,13 +43,8 @@ export function MaskedCountUp({
   const skipAnimation = respectReducedMotion && reduced
 
   useEffect(() => {
-    if (!shouldStart || startedRef.current) return
+    if (!shouldStart || startedRef.current || skipAnimation || duration <= 0) return
     startedRef.current = true
-
-    if (skipAnimation || duration <= 0) {
-      setValue(to)
-      return
-    }
 
     let raf = 0
     // O relógio da animação é o timestamp do próprio rAF — capturado no
@@ -68,7 +63,10 @@ export function MaskedCountUp({
     return () => cancelAnimationFrame(raf)
   }, [shouldStart, skipAnimation, from, to, duration, easing])
 
-  const text = format ? format(value) : `${prefix}${value.toFixed(decimals)}${suffix}`
+  // Sem animação (reduced motion ou duration 0): mostra o valor final
+  // diretamente, sem setState — mas só depois de started, como antes.
+  const shown = (skipAnimation || duration <= 0) && shouldStart ? to : value
+  const text = format ? format(shown) : `${prefix}${shown.toFixed(decimals)}${suffix}`
 
   return (
     <CountUpRoot ref={ref} className={className}>
